@@ -153,6 +153,10 @@
         {
           "type": "SYMBOL",
           "name": "_flat_content"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_unmatched"
         }
       ]
     },
@@ -1246,6 +1250,10 @@
                 "name": "_text_content"
               },
               {
+                "type": "SYMBOL",
+                "name": "_unmatched"
+              },
+              {
                 "type": "STRING",
                 "value": "="
               }
@@ -1596,6 +1604,10 @@
                 "name": "_text_content"
               },
               {
+                "type": "SYMBOL",
+                "name": "_unmatched"
+              },
+              {
                 "type": "STRING",
                 "value": "["
               },
@@ -1638,8 +1650,17 @@
                   "content": {
                     "type": "REPEAT1",
                     "content": {
-                      "type": "SYMBOL",
-                      "name": "_text_content"
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "SYMBOL",
+                          "name": "_text_content"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "_unmatched"
+                        }
+                      ]
                     }
                   },
                   "named": true,
@@ -1664,8 +1685,17 @@
                         "content": {
                           "type": "REPEAT1",
                           "content": {
-                            "type": "SYMBOL",
-                            "name": "_text_content"
+                            "type": "CHOICE",
+                            "members": [
+                              {
+                                "type": "SYMBOL",
+                                "name": "_text_content"
+                              },
+                              {
+                                "type": "SYMBOL",
+                                "name": "_unmatched"
+                              }
+                            ]
                           }
                         },
                         "named": true,
@@ -1702,6 +1732,10 @@
               {
                 "type": "SYMBOL",
                 "name": "_text_with_env_content"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "_unmatched"
               },
               {
                 "type": "SYMBOL",
@@ -2107,6 +2141,10 @@
           },
           {
             "type": "SYMBOL",
+            "name": "_unmatched"
+          },
+          {
+            "type": "SYMBOL",
             "name": "brack_group"
           }
         ]
@@ -2223,6 +2261,36 @@
         {
           "type": "SYMBOL",
           "name": "word"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "STRING",
+                "value": "<"
+              },
+              {
+                "type": "STRING",
+                "value": ">"
+              },
+              {
+                "type": "STRING",
+                "value": "!"
+              },
+              {
+                "type": "STRING",
+                "value": ":"
+              },
+              {
+                "type": "STRING",
+                "value": "'"
+              }
+            ]
+          },
+          "named": true,
+          "value": "word"
         },
         {
           "type": "SYMBOL",
@@ -4575,6 +4643,107 @@
             "content": {
               "type": "SYMBOL",
               "name": "command_name"
+            }
+          },
+          {
+            "type": "REPEAT",
+            "content": {
+              "type": "FIELD",
+              "name": "arg",
+              "content": {
+                "type": "SYMBOL",
+                "name": "curly_group"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "_unmatched": {
+      "type": "ALIAS",
+      "content": {
+        "type": "SYMBOL",
+        "name": "_unmatched_command"
+      },
+      "named": true,
+      "value": "generic_command"
+    },
+    "_unmatched_command": {
+      "type": "PREC_RIGHT",
+      "value": -1,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "FIELD",
+            "name": "command",
+            "content": {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "STRING",
+                    "value": "\\)"
+                  },
+                  "named": true,
+                  "value": "command_name"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "STRING",
+                    "value": "\\]"
+                  },
+                  "named": true,
+                  "value": "command_name"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "STRING",
+                    "value": "\\right"
+                  },
+                  "named": true,
+                  "value": "command_name"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "STRING",
+                    "value": "\\bigr"
+                  },
+                  "named": true,
+                  "value": "command_name"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "STRING",
+                    "value": "\\Bigr"
+                  },
+                  "named": true,
+                  "value": "command_name"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "STRING",
+                    "value": "\\biggr"
+                  },
+                  "named": true,
+                  "value": "command_name"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "STRING",
+                    "value": "\\Biggr"
+                  },
+                  "named": true,
+                  "value": "command_name"
+                }
+              ]
             }
           },
           {

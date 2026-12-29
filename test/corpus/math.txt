@@ -184,7 +184,8 @@ $ foo $$ bar
   (ERROR
     (text
       (word))
-    (word)))
+    (text
+      (word))))
 
 ================================================================================
 Simple math set
@@ -223,3 +224,22 @@ Foo_{bar}^2
           (word))))
     (superscript
       (letter))))
+
+================================================================================
+Closing commands without an opening command
+================================================================================
+
+a \) b { \] }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (text
+    (word))
+  (generic_command
+    (command_name))
+  (text
+    (word))
+  (curly_group
+    (generic_command
+      (command_name))))

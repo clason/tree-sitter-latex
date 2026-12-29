@@ -37,6 +37,19 @@ const specialEnvironment = ({ rule, name, content, options }) => {
   };
 };
 
+// Commands that close something in math and are ordinary commands elsewhere.
+// They are valid everywhere because `command_name` matches them, too: the parser
+// would need separate states for all commands wherever only one of them is valid.
+const CLOSING_COMMANDS = [
+  '\\)',
+  '\\]',
+  '\\right',
+  '\\bigr',
+  '\\Bigr',
+  '\\biggr',
+  '\\Biggr',
+];
+
 module.exports = grammar({
   name: 'latex',
   extras: $ => [$._whitespace, $.line_comment],
@@ -95,7 +108,13 @@ module.exports = grammar({
 
     //--- Content
 
-    _root_content: $ => choice($._section, $._paragraph, $._flat_content),
+    _root_content: $ =>
+      choice(
+        $._section,
+        $._paragraph,
+        $._flat_content,
+        $._unmatched,
+      ),
 
     _flat_content: $ => prec.right(choice($._text_with_env_content, '[', ']')),
 
@@ -346,7 +365,7 @@ module.exports = grammar({
     curly_group_value: $ => seq('{', field('value', $.value_literal), '}'),
 
     curly_group_spec: $ =>
-      seq('{', repeat(choice($._text_content, '=')), '}'),
+      seq('{', repeat(choice($._text_content, $._unmatched, '=')), '}'),
 
     curly_group_text_list: $ =>
       seq('{', sepBy(field('text', $.text), ','), '}'),
@@ -373,20 +392,28 @@ module.exports = grammar({
       seq('{', field('pattern', $.glob_pattern), '}'),
 
     curly_group_impl: $ =>
-      seq('{', repeat(choice($._text_content, '[', ']', ',', '=')), '}'),
+      seq(
+        '{',
+        repeat(choice($._text_content, $._unmatched, '[', ']', ',', '=')),
+        '}',
+      ),
 
     curly_group_author_list: $ =>
       seq(
         '{',
         sepBy(
-          alias(repeat1($._text_content), $.author),
+          alias(repeat1(choice($._text_content, $._unmatched)), $.author),
           alias('\\and', $.command_name),
         ),
         '}',
       ),
 
     brack_group: $ =>
-      seq('[', repeat(choice($._text_with_env_content, $.brack_group)), ']'),
+      seq(
+        '[',
+        repeat(choice($._text_with_env_content, $._unmatched, $.brack_group)),
+        ']',
+      ),
 
     brack_group_text: $ => seq('[', field('text', $.text), ']'),
 
@@ -463,7 +490,7 @@ module.exports = grammar({
     key_value_pair: $ =>
       seq(field('key', $.text), optional(seq('=', field('value', $.value)))),
 
-    value: $ => repeat1(choice($._text_content, $.brack_group)),
+    value: $ => repeat1(choice($._text_content, $._unmatched, $.brack_group)),
 
     //--- Math
 
@@ -486,7 +513,17 @@ module.exports = grammar({
       ),
 
     _math_delimiter_part: $ =>
-      choice($.word, $.command_name, '[', ']', '(', ')', '|'),
+      choice(
+        $.word,
+        // These are also operators
+        alias(choice('<', '>', '!', ':', "'"), $.word),
+        $.command_name,
+        '[',
+        ']',
+        '(',
+        ')',
+        '|',
+      ),
 
     math_delimiter: $ =>
       prec.left(
@@ -729,6 +766,20 @@ module.exports = grammar({
       prec.right(
         seq(
           field('command', $.command_name),
+          repeat(field('arg', $.curly_group)),
+        ),
+      ),
+
+    _unmatched: $ => alias($._unmatched_command, $.generic_command),
+
+    _unmatched_command: $ =>
+      prec.right(
+        -1,
+        seq(
+          field(
+            'command',
+            choice(...CLOSING_COMMANDS.map(n => alias(n, $.command_name))),
+          ),
           repeat(field('arg', $.curly_group)),
         ),
       ),
